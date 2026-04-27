@@ -11,63 +11,22 @@ logger = logging.getLogger("django_migration_linter")
 
 
 def find_check_from_code(checks: list[Check], code: str) -> Check | None:
-    return next((c for c in checks if c.code == code), None)
+    pass
 
 
 def update_migration_checks(
     base_checks: list[Check], specific_checks: list[Check]
 ) -> list[Check]:
-    new_checks = deepcopy(base_checks)
-    for override_check in specific_checks:
-        migration_check = find_check_from_code(new_checks, override_check.code)
-
-        if migration_check is None or not override_check.code:
-            migration_check = deepcopy(override_check)
-            new_checks.append(migration_check)
-
-        for field in override_check.__dataclass_fields__:
-            setattr(migration_check, field, getattr(override_check, field))
-    return new_checks
+    pass
 
 
 def has_not_null_column(sql_statements: list[str], **kwargs) -> bool:
     # TODO: improve to detect that the same column is concerned
-    not_null_column = False
-    has_default_value = False
-
-    for sql in sql_statements:
-        if re.search("(?<!DROP )(?<!IS )NOT NULL", sql) and not (
-            sql.startswith("CREATE TABLE")
-            or sql.startswith("CREATE INDEX")
-            or sql.startswith("CREATE UNIQUE INDEX")
-        ):
-            not_null_column = True
-        if re.search("DEFAULT (?!NULL).*NOT NULL", sql):
-            has_default_value = True
-        if "SET DEFAULT" in sql and "SET DEFAULT NULL" not in sql:
-            has_default_value = True
-        if "DROP DEFAULT" in sql:
-            has_default_value = False
-
-    return not_null_column and not has_default_value
+    pass
 
 
 def has_add_unique(sql_statements: list[str], **kwargs) -> bool:
-    regex_result = None
-    for sql in sql_statements:
-        regex_result = re.search(
-            "ALTER TABLE (.*) ADD CONSTRAINT .* UNIQUE", sql
-        ) or re.search('CREATE UNIQUE INDEX .* ON (".*?")', sql)
-        if regex_result:
-            break
-    if not regex_result:
-        return False
-
-    concerned_table = regex_result.group(1)
-    table_is_added_in_transaction = any(
-        sql.startswith(f"CREATE TABLE {concerned_table}") for sql in sql_statements
-    )
-    return not table_is_added_in_transaction
+    pass
 
 
 class CheckMode(Enum):
@@ -184,11 +143,11 @@ class BaseAnalyser:
 
     @property
     def one_line_migration_checks(self) -> Iterable[Check]:
-        return (c for c in self.migration_checks if c.mode == CheckMode.ONE_LINER)
+        pass
 
     @property
     def transaction_migration_checks(self) -> Iterable[Check]:
-        return (c for c in self.migration_checks if c.mode == CheckMode.TRANSACTION)
+        pass
 
     def _check_sql(self, check: Check, sql: list[str] | str) -> None:
         if check.fn(sql, errors=self.errors):

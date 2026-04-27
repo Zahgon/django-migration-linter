@@ -17,13 +17,7 @@ class Cache(dict):
         super().__init__()
 
     def load(self) -> None:
-        try:
-            with open(self.filename, "rb") as f:
-                tmp_dict = pickle.load(f)
-                self.update(tmp_dict)
-        except OSError:
-            pass
+        pass
 
     def save(self) -> None:
-        with open(self.filename, "wb") as f:
-            pickle.dump(self, f, protocol=2)
+        pass

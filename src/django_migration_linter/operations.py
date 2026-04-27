@@ -23,4 +23,4 @@ class IgnoreMigration(Operation):
         pass
 
     def describe(self):
-        return "The Django migration linter will ignore this migration"
+        pass
